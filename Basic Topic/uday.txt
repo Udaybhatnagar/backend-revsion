@@ -1,0 +1,62 @@
+const express = require("express");
+const app = express();
+const JWT_SECRET = "udaysecret";
+const jwt = require("jsonwebtoken");
+
+app.use(express.json());
+
+let users=[];
+
+app.post("/sigin", function (req, res) {
+  const { email, password } = req.body;
+  const tokken=req.headers.token;
+  const verify=jwt.verify(tokken,JWT_SECRET);
+  if(verify){
+    res.json({
+    message: "sigin complete you are a true person",
+  });
+  }
+  
+});
+
+app.post("/signup", (req, res) => {
+  const { name, email, password, lastname } = req.body;
+
+   if (email != null) {
+    const tokken = jwt.sign(
+      {
+        email,
+      },
+      JWT_SECRET
+    );
+    res.json({
+        tokken,
+      message: "signup complete",
+    });
+     users.push(tokken);
+  console.log(users);
+  }
+ 
+  
+});
+
+function agemiddlware(req,res,next){
+  const age=req.body.age;
+  if(age<18){
+    res.send({
+      message:"you are not valid for this request"
+    }) 
+  }
+  else{
+    next()
+  }
+}
+
+
+app.post('/game',agemiddlware,function(req,res){
+  const age=req.body.age;
+  res.send({
+    message:"Hurray! you can play"
+  })
+})
+app.listen(3000);
